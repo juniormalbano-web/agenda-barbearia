@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda da barbearia</title>
+<meta name="claude:search" content="Agenda de cortes de cabelo para um barbeiro marcar os próprios clientes na madrugada de 29 a 31 de dezembro, das 00h às 11h59. Ele toca num horário livre, anota nome, telefone, serviço e valor, e marca cada corte como atendido ou falta. Mostra o próximo cliente, horários livres e o valor previsto. Página azul-meia-noite com faixa listrada de poste de barbearia em vermelho, branco e azul.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c1120;--bg2:#131a2f;--pn:#1a2340;--ln:#2b3659;--ink:#f5f3ee;--mu:#a9b0c9;--red:#e23a47;--redd:#3a1621;--blu:#4d7cf5;--blud:#162450;--wh:#fff}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+
+.pole{position:relative;height:14px;overflow:hidden}
+.pole::before{content:"";position:absolute;top:0;bottom:0;left:-68px;right:0;background:repeating-linear-gradient(-45deg,var(--red) 0 12px,var(--wh) 12px 24px,var(--blu) 24px 36px,var(--wh) 36px 48px);animation:pole 2.6s linear infinite}
+@keyframes pole{to{transform:translateX(67.88px)}}
+
+.top,.days,.wrap,.foot{max-width:1320px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px;padding-top:22px;padding-bottom:16px}
+h1{font:400 clamp(38px,6vw,52px)/1.05 "Bebas Neue",Impact,sans-serif;letter-spacing:.01em;margin:0}
+.sub{margin:4px 0 0;color:var(--mu)}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sync{font-size:14px;color:var(--mu);display:inline-flex;align-items:center;gap:7px}
+.sync::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--mu)}
+.sync[data-s=ok]::before{background:#5fd39a}
+.sync[data-s=local]::before{background:var(--blu)}
+.sync[data-s=err]::before{background:var(--red)}
+
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ln);background:var(--pn);cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--mu)}
+.pri{background:var(--red);border-color:var(--red);color:#fff}
+.pri:hover{border-color:#fff}
+
+.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.day{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 14px;text-align:left;padding:12px 16px;border-radius:14px;border:1px solid var(--ln);background:var(--bg2);cursor:pointer}
+.day .n{grid-row:span 2;font:400 clamp(44px,7vw,62px)/.9 "Bebas Neue",sans-serif}
+.day .w{font-weight:800;align-self:end}
+.day .cnt{font-size:14px;color:var(--mu);align-self:start}
+.day:hover{border-color:var(--mu)}
+.day[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.day[aria-pressed=true] .cnt{color:#fff}
+@media(max-width:560px){.day{grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center;padding:10px 4px}.day .n{grid-row:auto}.day .w{font-size:14px}.day .cnt{font-size:13px}}
+
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;padding-top:22px;padding-bottom:28px}
+@media(max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.head{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;margin-bottom:14px}
+h2{font:400 clamp(30px,4vw,40px)/1.05 "Bebas Neue",sans-serif;margin:0}
+.hacts{display:flex;flex-wrap:wrap;gap:10px;flex:1 1 320px;justify-content:flex-end}
+.search{flex:1 1 180px;max-width:300px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--ln);background:var(--bg2);font-size:16px}
+
+.line{margin:0 0 18px}
+.bar{position:relative;height:34px;border-radius:9px;overflow:hidden;background:linear-gradient(90deg,#070b18 0%,#17204a 38%,#4b3474 60%,#b2526b 78%,#ee9457 92%,#f7c77c 100%)}
+.blk{position:absolute;top:6px;bottom:6px;border-radius:4px;background:var(--red);box-shadow:0 0 0 2px rgba(8,12,26,.85)}
+.blk.feito{background:var(--blu)}
+.blk.faltou{background:rgba(255,255,255,.3)}
+.now{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:#fff}
+.ticks{position:relative;height:22px;font-size:13px;color:var(--mu)}
+.ticks span{position:absolute;top:3px;transform:translateX(-50%)}
+.ticks span:first-child{transform:none}
+.ticks span:last-child{transform:translateX(-100%)}
+
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+.slots.ld{opacity:.45;pointer-events:none}
+.slot{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:100px;padding:10px 12px;text-align:left;border-radius:12px;border:1px solid var(--ln);background:var(--bg2);cursor:pointer}
+.slot .t{font:400 28px/1 "Bebas Neue",sans-serif;letter-spacing:.02em}
+.slot .t small{font-size:19px;opacity:.75;margin-left:2px}
+.free{background:transparent;border-style:dashed;color:var(--mu)}
+.free:hover{border-color:var(--red);border-style:solid;color:var(--ink)}
+.free .lv{font-size:14px}
+.bk{background:var(--redd);border-color:var(--red)}
+.bk .who{font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.bk .svc{font-size:14px;color:#ecd6da;overflow-wrap:anywhere}
+.st{margin-top:auto;font-size:13px;font-weight:700;padding:1px 9px;border-radius:99px;background:var(--red);color:#fff}
+.bk.feito{background:var(--blud);border-color:var(--blu)}
+.bk.feito .st{background:var(--blu)}
+.bk.feito .svc{color:#cfd9f6}
+.bk.faltou{background:var(--bg2);border-color:var(--ln);color:var(--mu)}
+.bk.faltou .who{text-decoration:line-through}
+.bk.faltou .svc{color:var(--mu)}
+.bk.faltou .st{background:var(--ln);color:var(--ink)}
+.bk:hover{border-color:#fff}
+.cont{background:repeating-linear-gradient(135deg,var(--redd) 0 9px,var(--bg2) 9px 18px);border-color:var(--redd);color:var(--mu)}
+.cont .who{color:var(--ink);font-weight:600}
+.dia{font-size:13px;font-weight:700;color:var(--mu)}
+.empty{grid-column:1/-1;color:var(--mu);margin:8px 0}
+
+.side{display:grid;gap:14px;align-content:start}
+.card{background:var(--bg2);border:1px solid var(--ln);border-radius:16px;padding:16px}
+.card h3{margin:0 0 10px;font-size:14px;font-weight:700;color:var(--mu)}
+.mu{color:var(--mu);margin:0}
+.nxb{display:grid;gap:2px;width:100%;text-align:left;padding:0;border:0;background:none;cursor:pointer}
+.nxb .nm{font:400 38px/1 "Bebas Neue",sans-serif;color:#fff;overflow-wrap:anywhere}
+.after{margin-top:10px;font-size:14px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+.figs b{display:block;font:400 40px/1 "Bebas Neue",sans-serif}
+.figs .ac{color:var(--red)}
+.figs span{font-size:14px;color:var(--mu)}
+.figs .wide{grid-column:1/-1;padding-top:12px;border-top:1px solid var(--ln)}
+.oc{display:grid;grid-template-columns:56px minmax(0,1fr) 44px;align-items:center;gap:10px;margin-bottom:10px;font-size:14px}
+.oc b{text-align:right}
+.trk{height:10px;border-radius:99px;background:var(--pn);overflow:hidden}
+.trk i{display:block;height:100%;background:var(--red);border-radius:99px}
+.tot{margin:4px 0 0;font-size:14px;color:var(--mu)}
+.side .btn{width:100%}
+.foot{padding-bottom:28px;color:var(--mu);font-size:14px}
+.note{max-width:1320px;margin:14px auto 0;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.note p{margin:0;padding:12px 16px;border-radius:12px;border:1px solid var(--blu);background:var(--blud);color:#e6ecff}
+.note.warn p{border-color:var(--red);background:var(--redd);color:#ffe3e6}
+
+dialog{background:var(--bg2);color:var(--ink);border:1px solid var(--ln);border-radius:18px;padding:0;width:min(540px,calc(100vw - 24px));max-height:calc(100% - 24px)}
+dialog::backdrop{background:rgba(3,5,12,.72)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 18px 0}
+.x{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--ln);background:transparent;cursor:pointer;font-size:22px;line-height:1}
+.fm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px 18px 18px}
+.fm label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mu)}
+.full{grid-column:1/-1}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);font-size:16px}
+textarea{min-height:76px;resize:vertical}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{display:block;flex:1 1 90px}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 10px;border:1px solid var(--ln);border-radius:10px;cursor:pointer;color:var(--ink);font-weight:600}
+.seg input:checked+span{background:var(--red);border-color:var(--red);color:#fff}
+.seg input[value=feito]:checked+span{background:var(--blu);border-color:var(--blu)}
+.seg input[value=faltou]:checked+span{background:var(--ln);border-color:var(--mu)}
+.seg input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
+.wa{color:#9fb8ff;font-size:14px;font-weight:600}
+.err{color:#ff8e97;font-weight:600;margin:0}
+.err:empty{display:none}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.del{margin-right:auto;background:transparent;border-color:#6d2a35;color:#ff8e97}
+.cf{display:grid;gap:14px;padding:14px 18px 18px}
+.cf p{margin:0}
+@media(max-width:480px){.fm{grid-template-columns:minmax(0,1fr)}}
+
+.toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 32px);padding:8px 8px 8px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.toast button{min-height:44px;padding:0 14px;border:0;border-radius:9px;background:var(--red);color:#fff;font-weight:800;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.pole::before{animation:none}}
+</style>
+</head>
+<body>
+<div class="pole" aria-hidden="true"></div>
+
+<claude-header class="top">
+  <div>
+    <h1>Agenda da barbearia</h1>
+    <p class="sub">Madrugada de 29 a 31 de dezembro · das 00h às 11h59</p>
+  </div>
+  <div class="tools">
+    <span id="sync" class="sync" data-s="wait">Carregando…</span>
+    <button class="btn" id="btnCfg" type="button">Ajustes</button>
+  </div>
+</claude-header>
+
+<nav class="days" aria-label="Dias de atendimento">
+  <button class="day" type="button" data-day="29" aria-pressed="true"><span class="n">29</span><span class="w">Terça</span><span class="cnt">0 clientes</span></button>
+  <button class="day" type="button" data-day="30" aria-pressed="false"><span class="n">30</span><span class="w">Quarta</span><span class="cnt">0 clientes</span></button>
+  <button class="day" type="button" data-day="31" aria-pressed="false"><span class="n">31</span><span class="w">Quinta</span><span class="cnt">0 clientes</span></button>
+</nav>
+
+<div class="note" id="aviso" hidden><p id="avisoT"></p></div>
+
+<main class="wrap">
+  <section>
+    <div class="head">
+      <h2 id="dayTitle">Terça, 29 de dezembro</h2>
+      <div class="hacts">
+        <input id="q" class="search" type="search" placeholder="Buscar cliente ou telefone" aria-label="Buscar cliente ou telefone" autocomplete="off">
+        <button class="btn pri" id="btnNew" type="button">Novo agendamento</button>
+      </div>
+    </div>
+    <div id="line" class="line"></div>
+    <div id="slots" class="slots ld"></div>
+  </section>
+
+  <aside class="side">
+    <div class="card"><h3>Próximo cliente</h3><div id="next"><p class="mu">Carregando…</p></div></div>
+    <div class="card"><h3 id="statsT">Resumo do dia</h3><div id="stats" class="figs"></div></div>
+    <div class="card"><h3>Ocupação dos três dias</h3><div id="occ"></div></div>
+    <button class="btn" id="btnCopy" type="button">Copiar agenda do dia</button>
+  </aside>
+</main>
+
+<footer class="foot">Agenda particular do barbeiro: os clientes não marcam por aqui, só ele.</footer>
+
+<dialog id="dlg" aria-labelledby="fTitle">
+  <div class="dh"><h2 id="fTitle">Novo agendamento</h2><button class="x" type="button" id="fX" aria-label="Fechar">×</button></div>
+  <form class="fm" id="frm" novalidate>
+    <label class="full">Nome do cliente<input id="fNome" type="text" maxlength="80" autocomplete="off" required></label>
+    <label>Telefone<input id="fTel" type="tel" maxlength="30" autocomplete="off" placeholder="(00) 00000-0000"></label>
+    <label>Serviço
+      <select id="fServ">
+        <option>Corte</option><option>Corte + barba</option><option>Barba</option><option>Degradê</option><option>Pezinho</option><option>Sobrancelha</option><option>Corte infantil</option><option>Luzes / platinado</option><option>Outro</option>
+      </select>
+    </label>
+    <label>Dia
+      <select id="fDia"><option value="29">Terça, 29</option><option value="30">Quarta, 30</option><option value="31">Quinta, 31</option></select>
+    </label>
+    <label>Horário<input id="fHora" type="time" min="00:00" max="11:59" step="300" required></label>
+    <label>Duração
+      <select id="fDur"><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="40">40 min</option><option value="45">45 min</option><option value="60">1 hora</option><option value="75">1h15</option><option value="90">1h30</option><option value="120">2 horas</option></select>
+    </label>
+    <label>Valor (R$)<input id="fValor" type="text" inputmode="decimal" maxlength="12" autocomplete="off" placeholder="0,00"></label>
+    <div class="seg full" role="radiogroup" aria-label="Situação">
+      <label><input type="radio" name="st" value="agendado" checked><span>Agendado</span></label>
+      <label><input type="radio" name="st" value="feito"><span>Atendido</span></label>
+      <label><input type="radio" name="st" value="faltou"><span>Faltou</span></label>
+    </div>
+    <label class="full">Observação<textarea id="fObs" maxlength="300" placeholder="Ex.: navalhado na lateral, vem com o irmão"></textarea></label>
+    <a id="fWa" class="wa full" target="_blank" rel="noopener" hidden>Chamar o cliente no WhatsApp</a>
+    <p id="fErr" class="err full" role="alert"></p>
+    <div class="acts full">
+      <button class="btn del" id="fDel" type="button" hidden>Apagar</button>
+      <button class="btn" id="fCancel" type="button">Cancelar</button>
+      <button class="btn pri" id="fSave" type="submit">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="cfg" aria-labelledby="cTitle">
+  <div class="dh"><h2 id="cTitle">Ajustes</h2><button class="x" type="button" id="cX" aria-label="Fechar">×</button></div>
+  <div class="cf">
+    <label class="fm" style="padding:0;grid-template-columns:minmax(0,1fr)"><span style="font-size:14px;font-weight:600;color:var(--mu)">Tamanho de cada horário na grade</span>
+      <select id="cSlot"><option value="15">15 minutos</option><option value="20">20 minutos</option><option value="30">30 minutos</option><option value="40">40 minutos</option><option value="45">45 minutos</option><option value="60">1 hora</option></select>
+    </label>
+    <p id="cMode" class="mu"></p>
+    <button class="btn" id="cCopy" type="button">Copiar backup da agenda</button>
+    <label style="display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mu)">Restaurar um backup (cole o texto copiado)<textarea id="cRest" placeholder="Cole aqui o backup"></textarea></label>
+    <button class="btn" id="cRestBtn" type="button">Restaurar backup</button>
+    <p id="cMsg" class="err" role="status"></p>
+  </div>
+</dialog>
+
+<dialog id="txt" aria-labelledby="tTitle">
+  <div class="dh"><h2 id="tTitle">Copie o texto</h2><button class="x" type="button" id="tX" aria-label="Fechar">×</button></div>
+  <div class="cf"><p class="mu">Selecione tudo e copie.</p><textarea id="tArea" readonly style="min-height:200px"></textarea></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="tMsg"></span><button id="tUndo" type="button" hidden>Desfazer</button></div>
+
+<script>
+{
+const Y=2026,MES=11,FIM=720;
+const DAYS=[{d:29,nome:'Terça',ab:'Ter'},{d:30,nome:'Quarta',ab:'Qua'},{d:31,nome:'Quinta',ab:'Qui'}];
+const ST={agendado:'Agendado',feito:'Atendido',faltou:'Faltou'};
+const LS='barbearia.agenda.v1',LS_SLOT='barbearia.slot',LS_DIA='barbearia.dia';
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const hm=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+const hmFim=m=>m>=FIM?'11:59':hm(m);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>(Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const dAb=d=>{const D=DAYS.find(x=>x.d===d);return (D?D.ab:'')+' '+d};
+const newId=()=>'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+const S={day:29,slot:30,list:[],ready:false,q:'',edit:null,undo:null};
+{const d=+lsGet(LS_DIA);if([29,30,31].includes(d))S.day=d;const s=+lsGet(LS_SLOT);if([15,20,30,40,45,60].includes(s))S.slot=s;}
+let db=null,mode='local';
+
+const clean=o=>{
+  if(!o||typeof o!=='object')return null;
+  const day=+o.day,start=+o.start,dur=+o.dur;
+  if(![29,30,31].includes(day)||!(start>=0&&start<FIM)||!(dur>0&&dur<=FIM))return null;
+  let id=String(o.id||'');if(!/^[A-Za-z0-9_-]{1,60}$/.test(id))id=newId();
+  const p=o.price;
+  return {id,day,start:Math.round(start),dur:Math.round(dur),name:String(o.name||'').slice(0,80),phone:String(o.phone||'').slice(0,30),service:String(o.service||'').slice(0,40),
+    price:(p===null||p===undefined||p===''||!isFinite(+p))?null:+p,status:ST[o.status]?o.status:'agendado',note:String(o.note||'').slice(0,300),at:+o.at||0};
+};
+const loadLocal=()=>{try{const a=JSON.parse(lsGet(LS)||'[]');return Array.isArray(a)?a.map(clean).filter(Boolean):[]}catch(e){return[]}};
+const saveLocal=()=>lsSet(LS,JSON.stringify(S.list));
+
+const dayList=d=>S.list.filter(b=>b.day===d).sort((a,b)=>a.start-b.start);
+const act=b=>b.status!=='faltou';
+const over=(b,s,e)=>b.start<e&&s<b.start+b.dur;
+const grid=()=>{const a=[];for(let m=0;m<FIM;m+=S.slot)a.push(m);return a};
+const busy=(d,s,e,skip)=>S.list.find(b=>b.id!==skip&&b.day===d&&act(b)&&over(b,s,e));
+const firstFree=()=>{for(const m of grid()){if(!busy(S.day,m,Math.min(m+S.slot,FIM)))return m}return 0};
+
+function setSync(t,s){const el=$('#sync');el.textContent=t;el.dataset.s=s}
+let tt;
+function toast(msg,undo){$('#tMsg').textContent=msg;$('#tUndo').hidden=!undo;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('#toast').hidden=true},undo?8000:4500)}
+const errMsg=e=>{const c=e&&e.code;return c==='invalid_argument'?'Você não tem permissão para alterar esta agenda.':c==='quota_exceeded'?'A agenda está cheia. Apague agendamentos antigos.':'Não foi possível salvar. Confira a internet e tente de novo.'};
+
+async function put(b){
+  if(mode==='db'){
+    try{await db.doc('agenda/'+b.id).set(b);return}
+    catch(e){if(!(e&&e.code==='invalid_argument'))throw e;startLocal(true)}
+  }
+  const i=S.list.findIndex(x=>x.id===b.id);if(i<0)S.list.push(b);else S.list[i]=b;saveLocal();render();
+}
+async function del(id){
+  if(mode==='db'){await db.doc('agenda/'+id).delete();return}
+  S.list=S.list.filter(x=>x.id!==id);saveLocal();render();
+}
+
+const svcLine=b=>[b.service,b.price!=null?brl(b.price):''].filter(Boolean).join(' · ');
+const card=(b,withDay)=>`<button type="button" class="slot bk ${b.status}" data-id="${esc(b.id)}">${withDay?`<span class="dia">${dAb(b.day)} de dezembro</span>`:''}<b class="t">${hm(b.start)}<small>–${hmFim(b.start+b.dur)}</small></b><span class="who">${esc(b.name)}</span>${svcLine(b)?`<span class="svc">${esc(svcLine(b))}</span>`:''}<span class="st">${ST[b.status]}</span></button>`;
+
+function cardsHtml(){
+  const L=dayList(S.day);
+  return grid().map(m=>{
+    const e=Math.min(m+S.slot,FIM);
+    const starts=L.filter(b=>b.start>=m&&b.start<e);
+    let h=starts.map(b=>card(b)).join('');
+    if(!starts.some(act)){
+      const c=L.find(b=>act(b)&&b.start<m&&b.start+b.dur>m);
+      h+=c?`<button type="button" class="slot cont" data-id="${esc(c.id)}"><b class="t">${hm(m)}</b><span>Em atendimento</span><span class="who">${esc(c.name)}</span></button>`
+          :`<button type="button" class="slot free" data-start="${m}"><b class="t">${hm(m)}</b><span class="lv">Livre · toque para marcar</span></button>`;
+    }
+    return h;
+  }).join('');
+}
+function searchHtml(){
+  const q=norm(S.q);
+  const r=S.list.filter(b=>norm([b.name,b.phone,b.service,b.note].join(' ')).includes(q)||b.phone.replace(/\D/g,'').includes(q.replace(/\D/g,'')||'#')).sort((a,b)=>a.day-b.day||a.start-b.start);
+  return r.length?r.map(b=>card(b,true)).join(''):`<p class="empty">Nenhum agendamento encontrado para “${esc(S.q)}”.</p>`;
+}
+function nowInfo(){const n=new Date();return {y:n.getFullYear(),mo:n.getMonth(),d:n.getDate(),min:n.getHours()*60+n.getMinutes()}}
+function lineHtml(){
+  const L=dayList(S.day);
+  const blocks=L.map(b=>`<i class="blk ${b.status}" style="left:${b.start/FIM*100}%;width:${b.dur/FIM*100}%"></i>`).join('');
+  const ticks=[0,2,4,6,8,10,12].map(h=>`<span style="left:${h/12*100}%">${h===12?'11h59':pad(h)+'h'}</span>`).join('');
+  const n=nowInfo();
+  const now=n.y===Y&&n.mo===MES&&n.d===S.day&&n.min<FIM?`<em class="now" style="left:${n.min/FIM*100}%" title="Agora"></em>`:'';
+  return `<div class="bar" role="img" aria-label="Linha da madrugada, de 00h às 11h59, com os horários ocupados">${blocks}${now}</div><div class="ticks">${ticks}</div>`;
+}
+function nextHtml(){
+  if(!S.ready)return '<p class="mu">Carregando…</p>';
+  const n=nowInfo();
+  const key=n.y>Y||(n.y===Y&&n.mo>MES)?1e9:(n.y===Y&&n.mo===MES?n.d*1e4+n.min:-1);
+  const up=S.list.filter(b=>b.status==='agendado'&&b.day*1e4+b.start+b.dur>key).sort((a,b)=>a.day-b.day||a.start-b.start);
+  if(!up.length)return S.list.length?'<p class="mu">Ninguém esperando na fila.</p>':'<p class="mu">Nenhum cliente marcado ainda. Toque num horário livre para agendar o primeiro.</p>';
+  const b=up[0],o=up[1],info=[b.service,b.phone].filter(Boolean).join(' · ');
+  return `<button type="button" class="nxb" data-id="${esc(b.id)}"><span class="nm">${esc(b.name)}</span><span>${dAb(b.day)} de dezembro · ${hm(b.start)} às ${hmFim(b.start+b.dur)}</span>${info?`<span class="mu">${esc(info)}</span>`:''}</button>${o?`<p class="mu after">Depois: ${esc(o.name)}, ${dAb(o.day)} às ${hm(o.start)}</p>`:''}`;
+}
+function statsHtml(){
+  const L=dayList(S.day),A=L.filter(act),F=L.filter(b=>b.status==='feito');
+  const livres=grid().filter(m=>!A.some(b=>over(b,m,Math.min(m+S.slot,FIM)))).length;
+  const prev=A.reduce((s,b)=>s+(b.price||0),0),rec=F.reduce((s,b)=>s+(b.price||0),0);
+  return `<div><b>${A.length}</b><span>${A.length===1?'cliente':'clientes'}</span></div><div><b class="ac">${livres}</b><span>${livres===1?'horário livre':'horários livres'}</span></div><div><b>${F.length}</b><span>${F.length===1?'atendido':'atendidos'}</span></div><div><b>${L.length-A.length}</b><span>${L.length-A.length===1?'faltou':'faltaram'}</span></div><div class="wide"><b>${brl(prev)}</b><span>previsto no dia · ${brl(rec)} já recebido</span></div>`;
+}
+function occHtml(){
+  let tot=0,val=0;
+  const rows=DAYS.map(D=>{
+    const A=S.list.filter(b=>b.day===D.d&&act(b));
+    tot+=A.length;val+=A.reduce((s,b)=>s+(b.price||0),0);
+    const p=Math.min(100,Math.round(A.reduce((s,b)=>s+b.dur,0)/FIM*100));
+    return `<div class="oc"><span>${D.ab} ${D.d}</span><div class="trk"><i style="width:${p}%"></i></div><b>${p}%</b></div>`;
+  }).join('');
+  return rows+`<p class="tot">${tot} ${tot===1?'cliente':'clientes'} nos três dias · ${brl(val)} previsto</p>`;
+}
+function render(){
+  for(const b of document.querySelectorAll('.day')){
+    const d=+b.dataset.day,n=S.list.filter(x=>x.day===d&&act(x)).length;
+    b.setAttribute('aria-pressed',String(d===S.day));
+    b.querySelector('.cnt').textContent=n===1?'1 cliente':n+' clientes';
+  }
+  const D=DAYS.find(x=>x.d===S.day);
+  $('#dayTitle').textContent=S.q?'Resultado da busca':D.nome+', '+D.d+' de dezembro';
+  $('#line').hidden=!!S.q;
+  $('#line').innerHTML=lineHtml();
+  const sl=$('#slots');sl.innerHTML=S.q?searchHtml():cardsHtml();sl.classList.toggle('ld',!S.ready);
+  $('#next').innerHTML=nextHtml();
+  $('#statsT').textContent='Resumo de '+D.nome.toLowerCase()+', '+D.d;
+  $('#stats').innerHTML=statsHtml();
+  $('#occ').innerHTML=occHtml();
+}
+
+/* formulário */
+const F={nome:$('#fNome'),tel:$('#fTel'),serv:$('#fServ'),dia:$('#fDia'),hora:$('#fHora'),dur:$('#fDur'),valor:$('#fValor'),obs:$('#fObs')};
+const fErr=m=>{$('#fErr').textContent=m};
+function ensureOpt(sel,v,label){if(![...sel.options].some(o=>o.value===String(v))){const o=document.createElement('option');o.value=String(v);o.textContent=label;sel.append(o)}sel.value=String(v)}
+function waLink(){
+  const d=F.tel.value.replace(/\D/g,'');
+  const n=d.length>=12&&d.startsWith('55')?d:(d.length===10||d.length===11?'55'+d:'');
+  const a=$('#fWa');a.hidden=!n||!S.edit;if(n)a.href='https://wa.me/'+n;
+}
+function openForm(b,start){
+  if(!S.ready){toast('Carregando a agenda, só um instante…');return}
+  S.edit=b?b.id:null;
+  $('#fTitle').textContent=b?'Editar agendamento':'Novo agendamento';
+  F.nome.value=b?b.name:'';
+  F.tel.value=b?b.phone:'';
+  if(b&&b.service)ensureOpt(F.serv,b.service,b.service);else F.serv.value='Corte';
+  F.dia.value=String(b?b.day:S.day);
+  F.hora.value=hm(b?b.start:(start??firstFree()));
+  ensureOpt(F.dur,b?b.dur:S.slot,(b?b.dur:S.slot)+' min');
+  F.valor.value=b&&b.price!=null?b.price.toFixed(2).replace('.',','):'';
+  F.obs.value=b?b.note:'';
+  for(const r of document.querySelectorAll('input[name=st]'))r.checked=r.value===(b?b.status:'agendado');
+  $('#fDel').hidden=!b;fErr('');waLink();
+  $('#dlg').showModal();
+  if(!b)F.nome.focus();
+}
+function parsePrice(s){
+  s=s.trim().replace(/[R$\s]/g,'');if(!s)return null;
+  if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');
+  const n=Number(s);return isFinite(n)&&n>=0?Math.round(n*100)/100:NaN;
+}
+F.tel.addEventListener('input',waLink);
+$('#frm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=F.nome.value.trim();
+  if(!name){fErr('Escreva o nome do cliente.');F.nome.focus();return}
+  const mm=/^(\d{1,2}):(\d{2})/.exec(F.hora.value);
+  if(!mm){fErr('Escolha o horário.');F.hora.focus();return}
+  const start=+mm[1]*60+ +mm[2],dur=+F.dur.value,day=+F.dia.value;
+  if(start>=FIM){fErr('O atendimento vai de 00:00 até 11:59.');F.hora.focus();return}
+  if(start+dur>FIM){fErr(`Esse horário passaria das 11h59. Comece até ${hm(FIM-dur)} ou diminua a duração.`);return}
+  const price=parsePrice(F.valor.value);
+  if(Number.isNaN(price)){fErr('Valor inválido. Use, por exemplo, 35 ou 35,00.');F.valor.focus();return}
+  const status=(document.querySelector('input[name=st]:checked')||{}).value||'agendado';
+  const id=S.edit||newId();
+  if(status!=='faltou'){
+    const c=busy(day,start,start+dur,id);
+    if(c){fErr(`Choca com ${c.name} (${hm(c.start)} às ${hmFim(c.start+c.dur)}). Escolha outro horário.`);return}
+  }
+  const b={id,day,start,dur,name:name.slice(0,80),phone:F.tel.value.trim().slice(0,30),service:F.serv.value,price,status,note:F.obs.value.trim().slice(0,300),at:Date.now()};
+  const was=S.edit,btn=$('#fSave');btn.disabled=true;
+  try{
+    await put(b);
+    $('#dlg').close();
+    if(day!==S.day&&!S.q){S.day=day;lsSet(LS_DIA,day);render()}
+    toast(was?'Agendamento atualizado.':`${b.name} marcado para ${dAb(day)} às ${hm(start)}.`);
+  }catch(x){fErr(errMsg(x))}
+  finally{btn.disabled=false}
+});
+$('#fDel').addEventListener('click',async()=>{
+  const b=S.list.find(x=>x.id===S.edit);if(!b)return;
+  try{await del(b.id);$('#dlg').close();S.undo=b;toast(`Agendamento de ${b.name} apagado.`,true)}catch(x){fErr(errMsg(x))}
+});
+$('#fCancel').addEventListener('click',()=>$('#dlg').close());
+$('#fX').addEventListener('click',()=>$('#dlg').close());
+$('#tUndo').addEventListener('click',async()=>{
+  const b=S.undo;S.undo=null;$('#toast').hidden=true;if(!b)return;
+  if(act(b)&&busy(b.day,b.start,b.start+b.dur,b.id)){toast('Esse horário já foi ocupado por outro cliente.');return}
+  try{await put(b);toast('Agendamento recuperado.')}catch(x){toast(errMsg(x))}
+});
+
+/* copiar */
+async function copyText(t,ok){
+  try{await navigator.clipboard.writeText(t);toast(ok)}
+  catch(e){$('#tArea').value=t;$('#txt').showModal();$('#tArea').focus();$('#tArea').select()}
+}
+$('#tX').addEventListener('click',()=>$('#txt').close());
+$('#btnCopy').addEventListener('click',()=>{
+  const D=DAYS.find(x=>x.d===S.day),L=dayList(S.day).filter(act);
+  const t=`Agenda de ${D.nome.toLowerCase()}, ${D.d}/12 (00h às 11h59)\n`+(L.length?L.map(b=>`${hm(b.start)} às ${hmFim(b.start+b.dur)} · ${b.name}${b.service?' · '+b.service:''}${b.phone?' · '+b.phone:''}`).join('\n'):'Nenhum cliente marcado.');
+  copyText(t,'Agenda do dia copiada. É só colar no WhatsApp.');
+});
+
+/* ajustes */
+$('#btnCfg').addEventListener('click',()=>{
+  $('#cSlot').value=String(S.slot);
+  $('#cMode').textContent=mode==='db'?'Os agendamentos ficam salvos na nuvem, junto desta página: abrindo em outro celular ou computador, a agenda aparece igual.':'Os agendamentos ficam salvos só neste aparelho e neste navegador. Copie o backup de vez em quando e guarde, por exemplo, mandando para você mesmo no WhatsApp.';
+  $('#cRest').value='';$('#cMsg').textContent='';
+  $('#cfg').showModal();
+});
+$('#cX').addEventListener('click',()=>$('#cfg').close());
+$('#cSlot').addEventListener('change',e=>{S.slot=+e.target.value;lsSet(LS_SLOT,S.slot);render()});
+$('#cCopy').addEventListener('click',()=>copyText(JSON.stringify(S.list),'Backup copiado. Guarde esse texto num lugar seguro.'));
+$('#cRestBtn').addEventListener('click',async()=>{
+  const msg=$('#cMsg');let a;
+  try{a=JSON.parse($('#cRest').value)}catch(e){msg.textContent='Esse texto não é um backup válido.';return}
+  const ok=(Array.isArray(a)?a:[]).map(clean).filter(b=>b&&b.name);
+  if(!ok.length){msg.textContent='Nenhum agendamento encontrado nesse backup.';return}
+  if(!S.ready){msg.textContent='Espere a agenda terminar de carregar.';return}
+  let n=0;
+  try{
+    for(const b of ok){
+      if(mode==='db')await db.doc('agenda/'+b.id).set(b);
+      else{const i=S.list.findIndex(x=>x.id===b.id);if(i<0)S.list.push(b);else S.list[i]=b}
+      n++;
+    }
+    if(mode!=='db'){saveLocal();render()}
+    msg.textContent=n===1?'1 agendamento restaurado.':n+' agendamentos restaurados.';
+  }catch(x){msg.textContent=errMsg(x)+(n?` (${n} já restaurados)`:'')}
+});
+
+/* navegação */
+for(const b of document.querySelectorAll('.day'))b.addEventListener('click',()=>{S.day=+b.dataset.day;lsSet(LS_DIA,S.day);S.q='';$('#q').value='';render()});
+$('#q').addEventListener('input',e=>{S.q=e.target.value.trim();render()});
+$('#btnNew').addEventListener('click',()=>openForm(null));
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-id],[data-start]');
+  if(!c||c.closest('dialog'))return;
+  if(c.dataset.id){const b=S.list.find(x=>x.id===c.dataset.id);if(b)openForm(b)}
+  else openForm(null,+c.dataset.start);
+});
+setInterval(()=>{$('#line').innerHTML=lineHtml();$('#next').innerHTML=nextHtml()},60000);
+
+/* dados */
+const canStore=(()=>{try{localStorage.setItem('barbearia.t','1');localStorage.removeItem('barbearia.t');return true}catch(e){return false}})();
+function startLocal(guest){
+  mode='local';S.list=loadLocal();S.ready=true;
+  setSync(guest?'Agenda só deste aparelho':'Salvo neste aparelho','local');
+  const t=!canStore?'Este navegador não deixa guardar dados aqui: o que for marcado some quando a página fechar. Antes de sair, use “Copiar agenda do dia”.'
+    :guest?'Esta agenda é só sua: o que você marcar fica salvo neste aparelho e não aparece para mais ninguém.':'';
+  $('#avisoT').textContent=t;$('#aviso').hidden=!t;$('#aviso').classList.toggle('warn',!canStore);
+  render();
+}
+function startDb(){
+  mode='db';setSync('Conectando…','wait');
+  const tm=setTimeout(()=>setSync(S.ready?'Pode estar desatualizada':'Ainda conectando…','wait'),10000);
+  db.collection('agenda').onSnapshot(snap=>{
+    S.list=snap.docs.map(d=>clean(Object.assign({},d.data(),{id:d.id}))).filter(Boolean);
+    S.ready=true;
+    if(!snap.metadata.fromCache){clearTimeout(tm);setSync(snap.metadata.hasPendingWrites?'Salvando…':'Salvo na nuvem','ok')}
+    render();
+  },err=>{
+    clearTimeout(tm);
+    const c=err&&err.code;
+    if(!S.ready&&(c==='not_granted'||c==='capability_disabled'||c==='capability_removed')){startLocal(true);return}
+    setSync(S.ready?'Sem conexão: pode estar desatualizada':'Não foi possível abrir a agenda','err');
+  });
+}
+render();
+if(window.claude&&typeof window.claude.use==='function'){
+  setSync('Conectando…','wait');
+  Promise.all([window.claude.use('db'),Promise.resolve(window.claude.use('user')).catch(()=>null)]).then(async([d,u])=>{
+    let w=null;
+    if(d&&u&&typeof u.can==='function'){try{w=await u.can('data.write')}catch(e){w=null}}
+    if(d&&w!==false){db=d;startDb()}else startLocal(true);
+  }).catch(()=>startLocal(true));
+}else startLocal();
+}
+</script>
+</body>
+</html>
