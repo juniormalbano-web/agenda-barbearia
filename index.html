@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agenda da barbearia</title>
-<meta name="claude:search" content="Agenda de cortes de cabelo para um barbeiro marcar os próprios clientes na madrugada de 29 a 31 de dezembro, das 00h às 11h59. Ele toca num horário livre, anota nome, telefone, serviço e valor, e marca cada corte como atendido ou falta. Mostra o próximo cliente, horários livres e o valor previsto. Página azul-meia-noite com faixa listrada de poste de barbearia em vermelho, branco e azul.">
+<meta name="claude:search" content="Agenda de cortes de cabelo para um barbeiro marcar os próprios clientes nas madrugadas de 19 de dezembro a 1º de janeiro, das 00h às 11h59. Ele escolhe o dia, toca num horário livre, anota nome, telefone, serviço e valor, e marca cada corte como atendido ou falta. Mostra o próximo cliente, horários livres e o valor previsto. Página azul-meia-noite com faixa listrada de poste de barbearia em vermelho, branco e azul.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
@@ -35,25 +35,30 @@ h1{font:400 clamp(38px,6vw,52px)/1.05 "Bebas Neue",Impact,sans-serif;letter-spac
 
 .btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ln);background:var(--pn);cursor:pointer;font-weight:600}
 .btn:hover{border-color:var(--mu)}
+.btn:disabled{opacity:.4;cursor:default}
 .pri{background:var(--red);border-color:var(--red);color:#fff}
 .pri:hover{border-color:#fff}
 
-.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.day{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 14px;text-align:left;padding:12px 16px;border-radius:14px;border:1px solid var(--ln);background:var(--bg2);cursor:pointer}
-.day .n{grid-row:span 2;font:400 clamp(44px,7vw,62px)/.9 "Bebas Neue",sans-serif}
-.day .w{font-weight:800;align-self:end}
-.day .cnt{font-size:14px;color:var(--mu);align-self:start}
+.days{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(86px,1fr);gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding-bottom:8px;scrollbar-width:thin}
+.day{scroll-snap-align:start;display:grid;justify-items:center;align-content:center;gap:1px;text-align:center;padding:10px 6px;border-radius:14px;border:1px solid var(--ln);background:var(--bg2);cursor:pointer}
+.day .w{font-weight:800;font-size:14px}
+.day .n{font:400 40px/.95 "Bebas Neue",sans-serif}
+.day .mo,.day .cnt{font-size:13px;color:var(--mu)}
 .day:hover{border-color:var(--mu)}
-.day[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
-.day[aria-pressed=true] .cnt{color:#fff}
-@media(max-width:560px){.day{grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center;padding:10px 4px}.day .n{grid-row:auto}.day .w{font-size:14px}.day .cnt{font-size:13px}}
+.day.hoje{border-color:var(--wh);border-style:dashed}
+.day[aria-pressed=true]{background:var(--red);border-color:var(--red);border-style:solid;color:#fff}
+.day[aria-pressed=true] .cnt,.day[aria-pressed=true] .mo{color:#fff}
 
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;padding-top:22px;padding-bottom:28px}
 @media(max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}}
 .head{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ttl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.nav{display:flex;gap:6px}
+.nav .btn{padding:0 12px}
 h2{font:400 clamp(30px,4vw,40px)/1.05 "Bebas Neue",sans-serif;margin:0}
 .hacts{display:flex;flex-wrap:wrap;gap:10px;flex:1 1 320px;justify-content:flex-end}
 .search{flex:1 1 180px;max-width:300px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--ln);background:var(--bg2);font-size:16px}
+@media(max-width:600px){.search{max-width:none}.hacts .btn{flex:1 1 auto}}
 
 .line{margin:0 0 18px}
 .bar{position:relative;height:34px;border-radius:9px;overflow:hidden;background:linear-gradient(90deg,#070b18 0%,#17204a 38%,#4b3474 60%,#b2526b 78%,#ee9457 92%,#f7c77c 100%)}
@@ -103,11 +108,12 @@ h2{font:400 clamp(30px,4vw,40px)/1.05 "Bebas Neue",sans-serif;margin:0}
 .figs .ac{color:var(--red)}
 .figs span{font-size:14px;color:var(--mu)}
 .figs .wide{grid-column:1/-1;padding-top:12px;border-top:1px solid var(--ln)}
-.oc{display:grid;grid-template-columns:56px minmax(0,1fr) 44px;align-items:center;gap:10px;margin-bottom:10px;font-size:14px}
+.oc{display:grid;grid-template-columns:66px minmax(0,1fr) 44px;align-items:center;gap:10px;width:100%;margin:0 0 6px;padding:3px 0;border:0;background:none;text-align:left;font-size:14px;cursor:pointer}
 .oc b{text-align:right}
+.oc.sel span{color:#fff;font-weight:800}
 .trk{height:10px;border-radius:99px;background:var(--pn);overflow:hidden}
 .trk i{display:block;height:100%;background:var(--red);border-radius:99px}
-.tot{margin:4px 0 0;font-size:14px;color:var(--mu)}
+.tot{margin:6px 0 0;font-size:14px;color:var(--mu)}
 .side .btn{width:100%}
 .foot{padding-bottom:28px;color:var(--mu);font-size:14px}
 .note{max-width:1320px;margin:14px auto 0;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
@@ -151,7 +157,7 @@ textarea{min-height:76px;resize:vertical}
 <claude-header class="top">
   <div>
     <h1>Agenda da barbearia</h1>
-    <p class="sub">Madrugada de 29 a 31 de dezembro · das 00h às 11h59</p>
+    <p class="sub">Madrugadas de 19 de dezembro a 1º de janeiro · das 00h às 11h59</p>
   </div>
   <div class="tools">
     <span id="sync" class="sync" data-s="wait">Carregando…</span>
@@ -159,18 +165,20 @@ textarea{min-height:76px;resize:vertical}
   </div>
 </claude-header>
 
-<nav class="days" aria-label="Dias de atendimento">
-  <button class="day" type="button" data-day="29" aria-pressed="true"><span class="n">29</span><span class="w">Terça</span><span class="cnt">0 clientes</span></button>
-  <button class="day" type="button" data-day="30" aria-pressed="false"><span class="n">30</span><span class="w">Quarta</span><span class="cnt">0 clientes</span></button>
-  <button class="day" type="button" data-day="31" aria-pressed="false"><span class="n">31</span><span class="w">Quinta</span><span class="cnt">0 clientes</span></button>
-</nav>
+<nav class="days" id="days" aria-label="Dias de atendimento"></nav>
 
 <div class="note" id="aviso" hidden><p id="avisoT"></p></div>
 
 <main class="wrap">
   <section>
     <div class="head">
-      <h2 id="dayTitle">Terça, 29 de dezembro</h2>
+      <div class="ttl">
+        <h2 id="dayTitle">Sábado, 19 de dezembro</h2>
+        <div class="nav">
+          <button class="btn" id="prevDay" type="button" aria-label="Dia anterior">‹ Anterior</button>
+          <button class="btn" id="nextDay" type="button" aria-label="Próximo dia">Próximo ›</button>
+        </div>
+      </div>
       <div class="hacts">
         <input id="q" class="search" type="search" placeholder="Buscar cliente ou telefone" aria-label="Buscar cliente ou telefone" autocomplete="off">
         <button class="btn pri" id="btnNew" type="button">Novo agendamento</button>
@@ -183,7 +191,7 @@ textarea{min-height:76px;resize:vertical}
   <aside class="side">
     <div class="card"><h3>Próximo cliente</h3><div id="next"><p class="mu">Carregando…</p></div></div>
     <div class="card"><h3 id="statsT">Resumo do dia</h3><div id="stats" class="figs"></div></div>
-    <div class="card"><h3>Ocupação dos três dias</h3><div id="occ"></div></div>
+    <div class="card"><h3>Ocupação dos 14 dias</h3><div id="occ"></div></div>
     <button class="btn" id="btnCopy" type="button">Copiar agenda do dia</button>
   </aside>
 </main>
@@ -200,9 +208,7 @@ textarea{min-height:76px;resize:vertical}
         <option>Corte</option><option>Corte + barba</option><option>Barba</option><option>Degradê</option><option>Pezinho</option><option>Sobrancelha</option><option>Corte infantil</option><option>Luzes / platinado</option><option>Outro</option>
       </select>
     </label>
-    <label>Dia
-      <select id="fDia"><option value="29">Terça, 29</option><option value="30">Quarta, 30</option><option value="31">Quinta, 31</option></select>
-    </label>
+    <label>Dia<select id="fDia"></select></label>
     <label>Horário<input id="fHora" type="time" min="00:00" max="11:59" step="300" required></label>
     <label>Duração
       <select id="fDur"><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="40">40 min</option><option value="45">45 min</option><option value="60">1 hora</option><option value="75">1h15</option><option value="90">1h30</option><option value="120">2 horas</option></select>
@@ -247,8 +253,7 @@ textarea{min-height:76px;resize:vertical}
 
 <script>
 {
-const Y=2026,MES=11,FIM=720;
-const DAYS=[{d:29,nome:'Terça',ab:'Ter'},{d:30,nome:'Quarta',ab:'Qua'},{d:31,nome:'Quinta',ab:'Qui'}];
+const FIM=720;
 const ST={agendado:'Agendado',feito:'Atendido',faltou:'Faltou'};
 const LS='barbearia.agenda.v1',LS_SLOT='barbearia.slot',LS_DIA='barbearia.dia';
 const $=s=>document.querySelector(s);
@@ -260,17 +265,41 @@ const brl=v=>(Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'B
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-const dAb=d=>{const D=DAYS.find(x=>x.d===d);return (D?D.ab:'')+' '+d};
 const newId=()=>'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const S={day:29,slot:30,list:[],ready:false,q:'',edit:null,undo:null};
-{const d=+lsGet(LS_DIA);if([29,30,31].includes(d))S.day=d;const s=+lsGet(LS_SLOT);if([15,20,30,40,45,60].includes(s))S.slot=s;}
+/* dias de atendimento: 19/12/2026 a 01/01/2027 (datas locais) */
+const WD=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const WA=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const MN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const keyOf=dt=>dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate());
+const DAYS=[];
+for(let dt=new Date(2026,11,19);dt<=new Date(2027,0,1);dt.setDate(dt.getDate()+1))
+  DAYS.push({k:keyOf(dt),d:dt.getDate(),m:dt.getMonth(),nome:WD[dt.getDay()],ab:WA[dt.getDay()]});
+const DK=Object.fromEntries(DAYS.map((D,i)=>[D.k,Object.assign(D,{i})]));
+const numDia=d=>d===1?'1º':String(d);
+const longo=k=>{const D=DK[k];return D?`${D.nome}, ${numDia(D.d)} de ${MN[D.m]}`:k.split('-').reverse().join('/')};
+const curto=k=>{const D=DK[k];return D?`${D.ab} ${pad(D.d)}/${pad(D.m+1)}`:k.split('-').reverse().slice(0,2).join('/')};
+const hojeK=()=>keyOf(new Date());
+const cmp=(a,b)=>a.day<b.day?-1:a.day>b.day?1:a.start-b.start;
+const startAt=b=>{const [y,m,d]=b.day.split('-').map(Number);return new Date(y,m-1,d,0,b.start).getTime()};
+
+const S={day:DAYS[0].k,slot:30,list:[],ready:false,q:'',edit:null,undo:null};
+{
+  let d=lsGet(LS_DIA);if(/^\d{1,2}$/.test(d||''))d='2026-12-'+pad(+d);
+  S.day=DK[hojeK()]?hojeK():(DK[d]?d:DAYS[0].k);
+  const s=+lsGet(LS_SLOT);if([15,20,30,40,45,60].includes(s))S.slot=s;
+}
 let db=null,mode='local';
 
+/* registros antigos guardavam só o dia (29, 30 ou 31 de dezembro): converte para a data completa */
 const clean=o=>{
   if(!o||typeof o!=='object')return null;
-  const day=+o.day,start=+o.start,dur=+o.dur;
-  if(![29,30,31].includes(day)||!(start>=0&&start<FIM)||!(dur>0&&dur<=FIM))return null;
+  let day=o.day;
+  if(typeof day==='number'||/^\d{1,2}$/.test(String(day)))day=[29,30,31].includes(+day)?'2026-12-'+(+day):'';
+  day=String(day||'');
+  const start=+o.start,dur=+o.dur;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!(start>=0&&start<FIM)||!(dur>0&&dur<=FIM))return null;
   let id=String(o.id||'');if(!/^[A-Za-z0-9_-]{1,60}$/.test(id))id=newId();
   const p=o.price;
   return {id,day,start:Math.round(start),dur:Math.round(dur),name:String(o.name||'').slice(0,80),phone:String(o.phone||'').slice(0,30),service:String(o.service||'').slice(0,40),
@@ -303,8 +332,15 @@ async function del(id){
   S.list=S.list.filter(x=>x.id!==id);saveLocal();render();
 }
 
+/* faixa de dias */
+$('#days').innerHTML=DAYS.map(D=>`<button class="day" type="button" data-day="${D.k}" aria-pressed="false"><span class="w">${D.ab}</span><span class="n">${D.d}</span><span class="mo">${MN[D.m].slice(0,3)}</span><span class="cnt">0 clientes</span></button>`).join('');
+$('#fDia').innerHTML=DAYS.map(D=>`<option value="${D.k}">${D.nome}, ${pad(D.d)}/${pad(D.m+1)}</option>`).join('');
+function showDay(smooth){const c=document.querySelector(`.day[data-day="${S.day}"]`);if(c)c.scrollIntoView({block:'nearest',inline:'center',behavior:smooth&&!reduced?'smooth':'auto'})}
+function setDay(k,smooth){if(!DK[k])return;S.day=k;lsSet(LS_DIA,k);S.q='';$('#q').value='';render();showDay(smooth)}
+const stepDay=n=>{const D=DAYS[DK[S.day].i+n];if(D)setDay(D.k,true)};
+
 const svcLine=b=>[b.service,b.price!=null?brl(b.price):''].filter(Boolean).join(' · ');
-const card=(b,withDay)=>`<button type="button" class="slot bk ${b.status}" data-id="${esc(b.id)}">${withDay?`<span class="dia">${dAb(b.day)} de dezembro</span>`:''}<b class="t">${hm(b.start)}<small>–${hmFim(b.start+b.dur)}</small></b><span class="who">${esc(b.name)}</span>${svcLine(b)?`<span class="svc">${esc(svcLine(b))}</span>`:''}<span class="st">${ST[b.status]}</span></button>`;
+const card=(b,withDay)=>`<button type="button" class="slot bk ${b.status}" data-id="${esc(b.id)}">${withDay?`<span class="dia">${esc(longo(b.day))}</span>`:''}<b class="t">${hm(b.start)}<small>–${hmFim(b.start+b.dur)}</small></b><span class="who">${esc(b.name)}</span>${svcLine(b)?`<span class="svc">${esc(svcLine(b))}</span>`:''}<span class="st">${ST[b.status]}</span></button>`;
 
 function cardsHtml(){
   const L=dayList(S.day);
@@ -322,26 +358,24 @@ function cardsHtml(){
 }
 function searchHtml(){
   const q=norm(S.q);
-  const r=S.list.filter(b=>norm([b.name,b.phone,b.service,b.note].join(' ')).includes(q)||b.phone.replace(/\D/g,'').includes(q.replace(/\D/g,'')||'#')).sort((a,b)=>a.day-b.day||a.start-b.start);
+  const r=S.list.filter(b=>norm([b.name,b.phone,b.service,b.note].join(' ')).includes(q)||b.phone.replace(/\D/g,'').includes(q.replace(/\D/g,'')||'#')).sort(cmp);
   return r.length?r.map(b=>card(b,true)).join(''):`<p class="empty">Nenhum agendamento encontrado para “${esc(S.q)}”.</p>`;
 }
-function nowInfo(){const n=new Date();return {y:n.getFullYear(),mo:n.getMonth(),d:n.getDate(),min:n.getHours()*60+n.getMinutes()}}
 function lineHtml(){
   const L=dayList(S.day);
   const blocks=L.map(b=>`<i class="blk ${b.status}" style="left:${b.start/FIM*100}%;width:${b.dur/FIM*100}%"></i>`).join('');
   const ticks=[0,2,4,6,8,10,12].map(h=>`<span style="left:${h/12*100}%">${h===12?'11h59':pad(h)+'h'}</span>`).join('');
-  const n=nowInfo();
-  const now=n.y===Y&&n.mo===MES&&n.d===S.day&&n.min<FIM?`<em class="now" style="left:${n.min/FIM*100}%" title="Agora"></em>`:'';
+  const n=new Date(),min=n.getHours()*60+n.getMinutes();
+  const now=keyOf(n)===S.day&&min<FIM?`<em class="now" style="left:${min/FIM*100}%" title="Agora"></em>`:'';
   return `<div class="bar" role="img" aria-label="Linha da madrugada, de 00h às 11h59, com os horários ocupados">${blocks}${now}</div><div class="ticks">${ticks}</div>`;
 }
 function nextHtml(){
   if(!S.ready)return '<p class="mu">Carregando…</p>';
-  const n=nowInfo();
-  const key=n.y>Y||(n.y===Y&&n.mo>MES)?1e9:(n.y===Y&&n.mo===MES?n.d*1e4+n.min:-1);
-  const up=S.list.filter(b=>b.status==='agendado'&&b.day*1e4+b.start+b.dur>key).sort((a,b)=>a.day-b.day||a.start-b.start);
+  const now=Date.now();
+  const up=S.list.filter(b=>b.status==='agendado'&&startAt(b)+b.dur*60000>now).sort(cmp);
   if(!up.length)return S.list.length?'<p class="mu">Ninguém esperando na fila.</p>':'<p class="mu">Nenhum cliente marcado ainda. Toque num horário livre para agendar o primeiro.</p>';
   const b=up[0],o=up[1],info=[b.service,b.phone].filter(Boolean).join(' · ');
-  return `<button type="button" class="nxb" data-id="${esc(b.id)}"><span class="nm">${esc(b.name)}</span><span>${dAb(b.day)} de dezembro · ${hm(b.start)} às ${hmFim(b.start+b.dur)}</span>${info?`<span class="mu">${esc(info)}</span>`:''}</button>${o?`<p class="mu after">Depois: ${esc(o.name)}, ${dAb(o.day)} às ${hm(o.start)}</p>`:''}`;
+  return `<button type="button" class="nxb" data-id="${esc(b.id)}"><span class="nm">${esc(b.name)}</span><span>${esc(curto(b.day))} · ${hm(b.start)} às ${hmFim(b.start+b.dur)}</span>${info?`<span class="mu">${esc(info)}</span>`:''}</button>${o?`<p class="mu after">Depois: ${esc(o.name)}, ${esc(curto(o.day))} às ${hm(o.start)}</p>`:''}`;
 }
 function statsHtml(){
   const L=dayList(S.day),A=L.filter(act),F=L.filter(b=>b.status==='feito');
@@ -352,26 +386,30 @@ function statsHtml(){
 function occHtml(){
   let tot=0,val=0;
   const rows=DAYS.map(D=>{
-    const A=S.list.filter(b=>b.day===D.d&&act(b));
+    const A=S.list.filter(b=>b.day===D.k&&act(b));
     tot+=A.length;val+=A.reduce((s,b)=>s+(b.price||0),0);
     const p=Math.min(100,Math.round(A.reduce((s,b)=>s+b.dur,0)/FIM*100));
-    return `<div class="oc"><span>${D.ab} ${D.d}</span><div class="trk"><i style="width:${p}%"></i></div><b>${p}%</b></div>`;
+    return `<button type="button" class="oc${D.k===S.day?' sel':''}" data-go="${D.k}"><span>${curto(D.k)}</span><span class="trk"><i style="width:${p}%"></i></span><b>${p}%</b></button>`;
   }).join('');
-  return rows+`<p class="tot">${tot} ${tot===1?'cliente':'clientes'} nos três dias · ${brl(val)} previsto</p>`;
+  return rows+`<p class="tot">${tot} ${tot===1?'cliente':'clientes'} nos 14 dias · ${brl(val)} previsto</p>`;
 }
 function render(){
+  const hk=hojeK();
   for(const b of document.querySelectorAll('.day')){
-    const d=+b.dataset.day,n=S.list.filter(x=>x.day===d&&act(x)).length;
+    const d=b.dataset.day,n=S.list.filter(x=>x.day===d&&act(x)).length;
     b.setAttribute('aria-pressed',String(d===S.day));
+    b.classList.toggle('hoje',d===hk);
     b.querySelector('.cnt').textContent=n===1?'1 cliente':n+' clientes';
   }
-  const D=DAYS.find(x=>x.d===S.day);
-  $('#dayTitle').textContent=S.q?'Resultado da busca':D.nome+', '+D.d+' de dezembro';
+  const D=DK[S.day];
+  $('#dayTitle').textContent=S.q?'Resultado da busca':longo(S.day);
+  $('#prevDay').disabled=!!S.q||D.i===0;
+  $('#nextDay').disabled=!!S.q||D.i===DAYS.length-1;
   $('#line').hidden=!!S.q;
   $('#line').innerHTML=lineHtml();
   const sl=$('#slots');sl.innerHTML=S.q?searchHtml():cardsHtml();sl.classList.toggle('ld',!S.ready);
   $('#next').innerHTML=nextHtml();
-  $('#statsT').textContent='Resumo de '+D.nome.toLowerCase()+', '+D.d;
+  $('#statsT').textContent='Resumo de '+D.nome.toLowerCase()+', '+pad(D.d)+'/'+pad(D.m+1);
   $('#stats').innerHTML=statsHtml();
   $('#occ').innerHTML=occHtml();
 }
@@ -392,7 +430,7 @@ function openForm(b,start){
   F.nome.value=b?b.name:'';
   F.tel.value=b?b.phone:'';
   if(b&&b.service)ensureOpt(F.serv,b.service,b.service);else F.serv.value='Corte';
-  F.dia.value=String(b?b.day:S.day);
+  ensureOpt(F.dia,b?b.day:S.day,longo(b?b.day:S.day));
   F.hora.value=hm(b?b.start:(start??firstFree()));
   ensureOpt(F.dur,b?b.dur:S.slot,(b?b.dur:S.slot)+' min');
   F.valor.value=b&&b.price!=null?b.price.toFixed(2).replace('.',','):'';
@@ -414,7 +452,7 @@ $('#frm').addEventListener('submit',async e=>{
   if(!name){fErr('Escreva o nome do cliente.');F.nome.focus();return}
   const mm=/^(\d{1,2}):(\d{2})/.exec(F.hora.value);
   if(!mm){fErr('Escolha o horário.');F.hora.focus();return}
-  const start=+mm[1]*60+ +mm[2],dur=+F.dur.value,day=+F.dia.value;
+  const start=+mm[1]*60+ +mm[2],dur=+F.dur.value,day=F.dia.value;
   if(start>=FIM){fErr('O atendimento vai de 00:00 até 11:59.');F.hora.focus();return}
   if(start+dur>FIM){fErr(`Esse horário passaria das 11h59. Comece até ${hm(FIM-dur)} ou diminua a duração.`);return}
   const price=parsePrice(F.valor.value);
@@ -430,8 +468,8 @@ $('#frm').addEventListener('submit',async e=>{
   try{
     await put(b);
     $('#dlg').close();
-    if(day!==S.day&&!S.q){S.day=day;lsSet(LS_DIA,day);render()}
-    toast(was?'Agendamento atualizado.':`${b.name} marcado para ${dAb(day)} às ${hm(start)}.`);
+    if(day!==S.day&&!S.q&&DK[day])setDay(day,true);
+    toast(was?'Agendamento atualizado.':`${b.name} marcado para ${curto(day)} às ${hm(start)}.`);
   }catch(x){fErr(errMsg(x))}
   finally{btn.disabled=false}
 });
@@ -454,8 +492,8 @@ async function copyText(t,ok){
 }
 $('#tX').addEventListener('click',()=>$('#txt').close());
 $('#btnCopy').addEventListener('click',()=>{
-  const D=DAYS.find(x=>x.d===S.day),L=dayList(S.day).filter(act);
-  const t=`Agenda de ${D.nome.toLowerCase()}, ${D.d}/12 (00h às 11h59)\n`+(L.length?L.map(b=>`${hm(b.start)} às ${hmFim(b.start+b.dur)} · ${b.name}${b.service?' · '+b.service:''}${b.phone?' · '+b.phone:''}`).join('\n'):'Nenhum cliente marcado.');
+  const D=DK[S.day],L=dayList(S.day).filter(act);
+  const t=`Agenda de ${D.nome.toLowerCase()}, ${pad(D.d)}/${pad(D.m+1)} (00h às 11h59)\n`+(L.length?L.map(b=>`${hm(b.start)} às ${hmFim(b.start+b.dur)} · ${b.name}${b.service?' · '+b.service:''}${b.phone?' · '+b.phone:''}`).join('\n'):'Nenhum cliente marcado.');
   copyText(t,'Agenda do dia copiada. É só colar no WhatsApp.');
 });
 
@@ -488,7 +526,11 @@ $('#cRestBtn').addEventListener('click',async()=>{
 });
 
 /* navegação */
-for(const b of document.querySelectorAll('.day'))b.addEventListener('click',()=>{S.day=+b.dataset.day;lsSet(LS_DIA,S.day);S.q='';$('#q').value='';render()});
+$('#days').addEventListener('click',e=>{const b=e.target.closest('.day');if(b)setDay(b.dataset.day,true)});
+$('#days').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();stepDay(e.key==='ArrowRight'?1:-1);const c=document.querySelector(`.day[data-day="${S.day}"]`);if(c)c.focus()}});
+$('#prevDay').addEventListener('click',()=>stepDay(-1));
+$('#nextDay').addEventListener('click',()=>stepDay(1));
+$('#occ').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)setDay(b.dataset.go,true)});
 $('#q').addEventListener('input',e=>{S.q=e.target.value.trim();render()});
 $('#btnNew').addEventListener('click',()=>openForm(null));
 document.addEventListener('click',e=>{
@@ -524,7 +566,7 @@ function startDb(){
     setSync(S.ready?'Sem conexão: pode estar desatualizada':'Não foi possível abrir a agenda','err');
   });
 }
-render();
+render();showDay(false);
 if(window.claude&&typeof window.claude.use==='function'){
   setSync('Conectando…','wait');
   Promise.all([window.claude.use('db'),Promise.resolve(window.claude.use('user')).catch(()=>null)]).then(async([d,u])=>{
