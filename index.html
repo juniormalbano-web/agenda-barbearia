@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agenda da barbearia</title>
-<meta name="claude:search" content="Agenda de cortes de cabelo para um barbeiro marcar os próprios clientes nas madrugadas de 19 de dezembro a 1º de janeiro, das 00h às 11h59. Ele escolhe o dia, toca num horário livre, anota nome, telefone, serviço e valor, e marca cada corte como atendido ou falta. Mostra o próximo cliente, horários livres e o valor previsto. Página azul-meia-noite com faixa listrada de poste de barbearia em vermelho, branco e azul.">
+<meta name="claude:search" content="Agenda de cortes de cabelo para um barbeiro marcar os próprios clientes de 20 de dezembro a 1º de janeiro, 24 horas por dia (00h às 23h59). Ele escolhe o dia, toca num horário livre, anota nome, telefone, serviço e valor, e marca cada corte como atendido ou falta. Mostra o próximo cliente, horários livres e o valor previsto. Página azul-meia-noite com faixa listrada de poste de barbearia em vermelho, branco e azul.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
@@ -61,7 +61,7 @@ h2{font:400 clamp(30px,4vw,40px)/1.05 "Bebas Neue",sans-serif;margin:0}
 @media(max-width:600px){.search{max-width:none}.hacts .btn{flex:1 1 auto}}
 
 .line{margin:0 0 18px}
-.bar{position:relative;height:34px;border-radius:9px;overflow:hidden;background:linear-gradient(90deg,#070b18 0%,#17204a 38%,#4b3474 60%,#b2526b 78%,#ee9457 92%,#f7c77c 100%)}
+.bar{position:relative;height:34px;border-radius:9px;overflow:hidden;background:linear-gradient(90deg,#070b18 0%,#17204a 17%,#4b3474 22%,#b2526b 25%,#ee9457 28%,#f7c77c 33%,#9cc0ee 50%,#f7c77c 70%,#ee9457 74%,#b2526b 78%,#4b3474 82%,#17204a 88%,#070b18 100%)}
 .blk{position:absolute;top:6px;bottom:6px;border-radius:4px;background:var(--red);box-shadow:0 0 0 2px rgba(8,12,26,.85)}
 .blk.feito{background:var(--blu)}
 .blk.faltou{background:rgba(255,255,255,.3)}
@@ -157,7 +157,7 @@ textarea{min-height:76px;resize:vertical}
 <claude-header class="top">
   <div>
     <h1>Agenda da barbearia</h1>
-    <p class="sub">Madrugadas de 19 de dezembro a 1º de janeiro · das 00h às 11h59</p>
+    <p class="sub">De 20 de dezembro a 1º de janeiro · 24 horas por dia, das 00h às 23h59</p>
   </div>
   <div class="tools">
     <span id="sync" class="sync" data-s="wait">Carregando…</span>
@@ -173,7 +173,7 @@ textarea{min-height:76px;resize:vertical}
   <section>
     <div class="head">
       <div class="ttl">
-        <h2 id="dayTitle">Sábado, 19 de dezembro</h2>
+        <h2 id="dayTitle">Domingo, 20 de dezembro</h2>
         <div class="nav">
           <button class="btn" id="prevDay" type="button" aria-label="Dia anterior">‹ Anterior</button>
           <button class="btn" id="nextDay" type="button" aria-label="Próximo dia">Próximo ›</button>
@@ -191,7 +191,7 @@ textarea{min-height:76px;resize:vertical}
   <aside class="side">
     <div class="card"><h3>Próximo cliente</h3><div id="next"><p class="mu">Carregando…</p></div></div>
     <div class="card"><h3 id="statsT">Resumo do dia</h3><div id="stats" class="figs"></div></div>
-    <div class="card"><h3>Ocupação dos 14 dias</h3><div id="occ"></div></div>
+    <div class="card"><h3>Ocupação dos 13 dias</h3><div id="occ"></div></div>
     <button class="btn" id="btnCopy" type="button">Copiar agenda do dia</button>
   </aside>
 </main>
@@ -209,7 +209,7 @@ textarea{min-height:76px;resize:vertical}
       </select>
     </label>
     <label>Dia<select id="fDia"></select></label>
-    <label>Horário<input id="fHora" type="time" min="00:00" max="11:59" step="300" required></label>
+    <label>Horário<input id="fHora" type="time" min="00:00" max="23:59" step="300" required></label>
     <label>Duração
       <select id="fDur"><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="40">40 min</option><option value="45">45 min</option><option value="60">1 hora</option><option value="75">1h15</option><option value="90">1h30</option><option value="120">2 horas</option></select>
     </label>
@@ -253,13 +253,13 @@ textarea{min-height:76px;resize:vertical}
 
 <script>
 {
-const FIM=720;
+const FIM=1440;
 const ST={agendado:'Agendado',feito:'Atendido',faltou:'Faltou'};
 const LS='barbearia.agenda.v1',LS_SLOT='barbearia.slot',LS_DIA='barbearia.dia';
 const $=s=>document.querySelector(s);
 const pad=n=>String(n).padStart(2,'0');
 const hm=m=>pad(Math.floor(m/60))+':'+pad(m%60);
-const hmFim=m=>m>=FIM?'11:59':hm(m);
+const hmFim=m=>m>=FIM?'23:59':hm(m);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl=v=>(Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
@@ -268,13 +268,13 @@ const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''
 const newId=()=>'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* dias de atendimento: 19/12/2026 a 01/01/2027 (datas locais) */
+/* dias de atendimento: 20/12/2026 a 01/01/2027, 24 horas por dia (datas locais) */
 const WD=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const WA=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const MN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const keyOf=dt=>dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate());
 const DAYS=[];
-for(let dt=new Date(2026,11,19);dt<=new Date(2027,0,1);dt.setDate(dt.getDate()+1))
+for(let dt=new Date(2026,11,20);dt<=new Date(2027,0,1);dt.setDate(dt.getDate()+1))
   DAYS.push({k:keyOf(dt),d:dt.getDate(),m:dt.getMonth(),nome:WD[dt.getDay()],ab:WA[dt.getDay()]});
 const DK=Object.fromEntries(DAYS.map((D,i)=>[D.k,Object.assign(D,{i})]));
 const numDia=d=>d===1?'1º':String(d);
@@ -364,10 +364,10 @@ function searchHtml(){
 function lineHtml(){
   const L=dayList(S.day);
   const blocks=L.map(b=>`<i class="blk ${b.status}" style="left:${b.start/FIM*100}%;width:${b.dur/FIM*100}%"></i>`).join('');
-  const ticks=[0,2,4,6,8,10,12].map(h=>`<span style="left:${h/12*100}%">${h===12?'11h59':pad(h)+'h'}</span>`).join('');
+  const ticks=[0,4,8,12,16,20,24].map(h=>`<span style="left:${h/24*100}%">${h===24?'23h59':pad(h)+'h'}</span>`).join('');
   const n=new Date(),min=n.getHours()*60+n.getMinutes();
   const now=keyOf(n)===S.day&&min<FIM?`<em class="now" style="left:${min/FIM*100}%" title="Agora"></em>`:'';
-  return `<div class="bar" role="img" aria-label="Linha da madrugada, de 00h às 11h59, com os horários ocupados">${blocks}${now}</div><div class="ticks">${ticks}</div>`;
+  return `<div class="bar" role="img" aria-label="Linha do dia, de 00h às 23h59, com os horários ocupados">${blocks}${now}</div><div class="ticks">${ticks}</div>`;
 }
 function nextHtml(){
   if(!S.ready)return '<p class="mu">Carregando…</p>';
@@ -391,7 +391,9 @@ function occHtml(){
     const p=Math.min(100,Math.round(A.reduce((s,b)=>s+b.dur,0)/FIM*100));
     return `<button type="button" class="oc${D.k===S.day?' sel':''}" data-go="${D.k}"><span>${curto(D.k)}</span><span class="trk"><i style="width:${p}%"></i></span><b>${p}%</b></button>`;
   }).join('');
-  return rows+`<p class="tot">${tot} ${tot===1?'cliente':'clientes'} nos 14 dias · ${brl(val)} previsto</p>`;
+  const fora=S.list.filter(b=>!DK[b.day]&&act(b)).length;
+  return rows+`<p class="tot">${tot} ${tot===1?'cliente':'clientes'} nos 13 dias · ${brl(val)} previsto</p>`
+    +(fora?`<p class="tot">${fora===1?'1 agendamento está':fora+' agendamentos estão'} num dia fora da agenda. Busque pelo nome para ver.</p>`:'');
 }
 function render(){
   const hk=hojeK();
@@ -453,8 +455,8 @@ $('#frm').addEventListener('submit',async e=>{
   const mm=/^(\d{1,2}):(\d{2})/.exec(F.hora.value);
   if(!mm){fErr('Escolha o horário.');F.hora.focus();return}
   const start=+mm[1]*60+ +mm[2],dur=+F.dur.value,day=F.dia.value;
-  if(start>=FIM){fErr('O atendimento vai de 00:00 até 11:59.');F.hora.focus();return}
-  if(start+dur>FIM){fErr(`Esse horário passaria das 11h59. Comece até ${hm(FIM-dur)} ou diminua a duração.`);return}
+  if(start>=FIM){fErr('O atendimento vai de 00:00 até 23:59.');F.hora.focus();return}
+  if(start+dur>FIM){fErr(`Esse horário passaria da meia-noite. Comece até ${hm(FIM-dur)}, diminua a duração ou marque no dia seguinte.`);return}
   const price=parsePrice(F.valor.value);
   if(Number.isNaN(price)){fErr('Valor inválido. Use, por exemplo, 35 ou 35,00.');F.valor.focus();return}
   const status=(document.querySelector('input[name=st]:checked')||{}).value||'agendado';
@@ -493,7 +495,7 @@ async function copyText(t,ok){
 $('#tX').addEventListener('click',()=>$('#txt').close());
 $('#btnCopy').addEventListener('click',()=>{
   const D=DK[S.day],L=dayList(S.day).filter(act);
-  const t=`Agenda de ${D.nome.toLowerCase()}, ${pad(D.d)}/${pad(D.m+1)} (00h às 11h59)\n`+(L.length?L.map(b=>`${hm(b.start)} às ${hmFim(b.start+b.dur)} · ${b.name}${b.service?' · '+b.service:''}${b.phone?' · '+b.phone:''}`).join('\n'):'Nenhum cliente marcado.');
+  const t=`Agenda de ${D.nome.toLowerCase()}, ${pad(D.d)}/${pad(D.m+1)}\n`+(L.length?L.map(b=>`${hm(b.start)} às ${hmFim(b.start+b.dur)} · ${b.name}${b.service?' · '+b.service:''}${b.phone?' · '+b.phone:''}`).join('\n'):'Nenhum cliente marcado.');
   copyText(t,'Agenda do dia copiada. É só colar no WhatsApp.');
 });
 
